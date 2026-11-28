@@ -45,15 +45,15 @@ void cadastrarAluno(struct cadastro aluno[], int *c){
         fscanf(stdin, "%s", aluno[*c].nome);
         fflush(stdin);
         
-        printf("Disciplinas: \n	1 - Portugu�s \n	2 - Matem�tica \n	3 - Artes \n	4 - Ci�ncias \nDigite a disciplina: ");
+        printf("Disciplinas: \n	1 - Português \n	2 - Matemática \n	3 - Artes \n	4 - Ciências \nDigite a disciplina: ");
         scanf("%d", &aluno[*c].disciplina);
 		while(aluno[*c].disciplina < 1 || aluno[*c].disciplina > 4){
     		fflush(stdin);
-    		printf("Op��o inv�lida! Digite novamente (1 a 4): ");
+    		printf("Opção inválida! Digite novamente (1 a 4): ");
     		scanf("%d", &aluno[*c].disciplina);
 		}
 
-        printf("\nQual � a nota do aluno na disciplina? ");
+        printf("\nQual é a nota do aluno na disciplina? ");
         scanf("%f", &aluno[*c].nota);
         fflush(stdin);
         
@@ -77,7 +77,7 @@ void lerAquivo(struct cadastro aluno[], int *c){
 		}
 		fclose(arquivo);
 	}else{
-		printf("N�o h� registros salvos salvos\n\n");
+		printf("Não há registros salvos salvos\n\n");
 	}
 }
 
@@ -139,12 +139,140 @@ void buscarAluno(struct cadastro aluno[], int c){
             }
         }
     }else{
-        printf("\nOp��o inv�lida!\n");
+        printf("\nOpção inválida!\n");
         return;
     }
     if(achado == 0){
-        printf("\nAluno n�o encontrado!\n");
+        printf("\nAluno não encontrado!\n");
     }
+}
+
+/* Devolve o nome da disciplina a partir do número (1 a 4) */
+const char* nomeDisciplina(int d){
+	if(d == 1){
+		return "Português";
+	}else if(d == 2){
+		return "Matemática";
+	}else if(d == 3){
+		return "Artes";
+	}
+	return "Ciências";
+}
+
+/* Regrava o arquivo inteiro com os registros que estão na memória.
+   Usa o modo "w" porque a salvarArquivo só acrescenta no fim */
+void regravarArquivo(struct cadastro aluno[], int c){
+	FILE *arq;
+	int i;
+	
+	arq = fopen("registros.txt", "w");
+	if(arq == NULL){
+		printf("\nErro ao abrir o arquivo para gravar!\n\n");
+		return;
+	}
+	
+	for(i = 1; i < c; i++){
+		fprintf(arq, "%d;%s;%d;%.2f\n", aluno[i].codigo, aluno[i].nome, aluno[i].disciplina, aluno[i].nota);
+	}
+	
+	fclose(arq);
+}
+
+/* Altera nome, disciplina e nota de um aluno, buscando pelo código.
+   Valida o código, a disciplina (1 a 4) e a nota (0 a 10) e depois regrava o arquivo */
+void alterarAluno(struct cadastro aluno[], int *c){
+	int codigo, novaDisc;
+	float novaNota;
+	
+	if(*c == 1){
+		printf("\nNão há registros para alterar\n\n");
+		return;
+	}
+	
+	printf("\nDigite o código do aluno que deseja alterar: ");
+	if(scanf("%d", &codigo) != 1){
+		fflush(stdin);
+		printf("\nCódigo inválido!\n\n");
+		return;
+	}
+	fflush(stdin);
+	
+	if(codigo < 1 || codigo >= *c){
+		printf("\nCódigo não encontrado!\n\n");
+		return;
+	}
+	
+	printf("\nDados atuais:\n");
+	printf("Nome: %s\n", aluno[codigo].nome);
+	printf("Disciplina: %s\n", nomeDisciplina(aluno[codigo].disciplina));
+	printf("Nota: %.2f\n\n", aluno[codigo].nota);
+	
+	printf("Novo nome: ");
+	scanf(" %59[^\n]", aluno[codigo].nome);
+	fflush(stdin);
+	
+	printf("Disciplinas: \n	1 - Português \n	2 - Matemática \n	3 - Artes \n	4 - Ciências \nNova disciplina: ");
+	while(scanf("%d", &novaDisc) != 1 || novaDisc < 1 || novaDisc > 4){
+		fflush(stdin);
+		printf("Opção inválida! Digite novamente (1 a 4): ");
+	}
+	fflush(stdin);
+	aluno[codigo].disciplina = novaDisc;
+	
+	printf("Nova nota (0 a 10): ");
+	while(scanf("%f", &novaNota) != 1 || novaNota < 0 || novaNota > 10){
+		fflush(stdin);
+		printf("Nota inválida! Digite novamente (0 a 10): ");
+	}
+	fflush(stdin);
+	aluno[codigo].nota = novaNota;
+	
+	regravarArquivo(aluno, *c);
+	printf("\nAluno alterado com sucesso!\n\n");
+}
+
+/* Exclui um aluno pelo código, pedindo confirmação (S/N).
+   Os registros seguintes sobem uma posição, os códigos são renumerados
+   e o arquivo é regravado */
+void excluirAluno(struct cadastro aluno[], int *c){
+	int codigo, i;
+	char resp;
+	
+	if(*c == 1){
+		printf("\nNão há registros para excluir\n\n");
+		return;
+	}
+	
+	printf("\nDigite o código do aluno que deseja excluir: ");
+	if(scanf("%d", &codigo) != 1){
+		fflush(stdin);
+		printf("\nCódigo inválido!\n\n");
+		return;
+	}
+	fflush(stdin);
+	
+	if(codigo < 1 || codigo >= *c){
+		printf("\nCódigo não encontrado!\n\n");
+		return;
+	}
+	
+	printf("\nAluno: %s | Disciplina: %s | Nota: %.2f\n", aluno[codigo].nome, nomeDisciplina(aluno[codigo].disciplina), aluno[codigo].nota);
+	printf("Tem certeza? S/N: ");
+	scanf(" %c", &resp);
+	fflush(stdin);
+	
+	if(resp == 'S' || resp == 's'){
+		for(i = codigo; i < *c - 1; i++){
+			aluno[i] = aluno[i + 1];
+			aluno[i].codigo = i;
+		}
+		(*c)--;
+		
+		regravarArquivo(aluno, *c);
+		printf("\nAluno excluído com sucesso!\n\n");
+	}else{
+		printf("\nExclusão cancelada.\n\n");
+	}
 }
 
 int main() {
@@ -159,8 +287,8 @@ int main() {
     do {
     	
     	printf("======= MENU =======\n");
-    	printf("1 - Cadastrar aluno \n2 - Listar \n3 - Buscar \n4 - Alterar \n5 - Excluir \n6 - Gerar Relat�rio \n7 - Sair\n");
-        printf("Op��o: ");
+    	printf("1 - Cadastrar aluno \n2 - Listar \n3 - Buscar \n4 - Alterar \n5 - Excluir \n6 - Gerar Relatório \n7 - Sair\n");
+        printf("Opção: ");
         scanf("%d", &opc);
         fflush(stdin);
         
@@ -175,19 +303,19 @@ int main() {
         		system("cls");
         		printf("===Lista De Alunos===\n");
         		if(c == 1){
-        			printf("\nN�o h� registros\n\n");
+        			printf("\nNão há registros\n\n");
 				}else {
 					for(i = 1; i < c; i++){
 						printf("\n%d\n", aluno[i].codigo);
 						printf("%s\n", aluno[i].nome);
 						if(aluno[i].disciplina == 1){
-							printf("Portugu�s\n");
+							printf("Português\n");
 						}else if(aluno[i].disciplina == 2){
-							printf("Matem�tica\n");
+							printf("Matemática\n");
 						}else if(aluno[i].disciplina == 3){
 							printf("Artes\n");
 						}else {
-							printf("Ci�ncias\n");
+							printf("Ciências\n");
 						}
 						printf("%.2f\n", aluno[i].nota);
 					}
@@ -200,10 +328,11 @@ int main() {
         		break;
         		
         	case 4:
-        		
-        		break;
-        	case 5:
-        		
+				alterarAluno(aluno, &c);
+        	    break;
+        	
+			case 5:
+        		excluirAluno(aluno, &c);
         		break;
         	case 6:
         		
@@ -212,7 +341,7 @@ int main() {
         		return 0;
         		break;
         	default:
-        		printf("\nOp��o inv�lida!\n\n");
+        		printf("\nOpção inválida!\n\n");
 		}
         
     } while(opc!=7);
