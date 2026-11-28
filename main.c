@@ -6,7 +6,7 @@
 struct cadastro{
 	int codigo;
 	char nome[60];
-	char disciplina[40];
+	int disciplina;
 	float nota;
 };
 
@@ -18,7 +18,7 @@ void salvarArquivo(struct cadastro aluno[], int c){
 	
 	fprintf(arquivo, "%d;", aluno[c].codigo);
 	fprintf(arquivo, "%s;", aluno[c].nome);
-	fprintf(arquivo, "%s;", aluno[c].disciplina);
+	fprintf(arquivo, "%d;", aluno[c].disciplina);
 	fprintf(arquivo, "%.2f\n", aluno[c].nota);
 	
 	fclose(arquivo);
@@ -36,7 +36,7 @@ void cadastrarAluno(struct cadastro aluno[], int *c){
 		scanf("%d", &qtdAlunoCad);
 	}
         		
-	for(i = 0; i < qtdAlunoCad;  i++, *c++){
+	for(i = 0; i < qtdAlunoCad;  i++, (*c)++){
         aluno[*c].codigo = *c;
         
         printf("\n%i%c Aluno:\n\n", i+1, 186);
@@ -45,11 +45,15 @@ void cadastrarAluno(struct cadastro aluno[], int *c){
         fscanf(stdin, "%s", aluno[*c].nome);
         fflush(stdin);
         
-        printf("Digite a disciplina: ");
-        scanf("%[^\n]s", aluno[*c].disciplina);
-        fflush(stdin);
-        
-        printf("Qual é a nota do aluno na disciplina %s? ", aluno[*c].disciplina);
+        printf("Disciplinas: \n	1 - Português \n	2 - Matemática \n	3 - Artes \n	4 - Ciências \nDigite a disciplina: ");
+        scanf("%d", &aluno[*c].disciplina);
+		while(aluno[*c].disciplina < 1 || aluno[*c].disciplina > 4){
+    		fflush(stdin);
+    		printf("Opção inválida! Digite novamente (1 a 4): ");
+    		scanf("%d", &aluno[*c].disciplina);
+		}
+
+        printf("\nQual é a nota do aluno na disciplina? ");
         scanf("%f", &aluno[*c].nota);
         fflush(stdin);
         
@@ -67,7 +71,7 @@ void lerAquivo(struct cadastro aluno[], int *c){
 		char leitura[200];
 		
 		while(fgets(leitura, sizeof(leitura), arquivo) != NULL){
-			sscanf(leitura, "%d;%[^;];%[^;];%f", &aluno[*c].codigo, aluno[*c].nome, aluno[*c].disciplina, &aluno[*c].nota);
+			sscanf(leitura, "%d;%[^;];%d;%f", &aluno[*c].codigo, aluno[*c].nome, &aluno[*c].disciplina, &aluno[*c].nota);
 			
 			(*c)++;
 		}
@@ -109,7 +113,15 @@ int main() {
 					for(i = 1; i < c; i++){
 						printf("\n%d\n", aluno[i].codigo);
 						printf("%s\n", aluno[i].nome);
-						printf("%s\n", aluno[i].disciplina);
+						if(aluno[i].disciplina == 1){
+							printf("Português\n");
+						}else if(aluno[i].disciplina == 2){
+							printf("Matemática\n");
+						}else if(aluno[i].disciplina == 3){
+							printf("Artes\n");
+						}else {
+							printf("Ciências\n");
+						}
 						printf("%.2f\n", aluno[i].nota);
 					}
 				}
