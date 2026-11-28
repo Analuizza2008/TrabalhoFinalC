@@ -79,7 +79,72 @@ void lerAquivo(struct cadastro aluno[], int *c){
 	}else{
 		printf("Não há registros salvos salvos\n\n");
 	}
-	
+}
+
+void buscarAluno(struct cadastro aluno[], int c){
+    int busca, cod, i, achado=0;
+    char nome[60];
+
+    printf("===BUSCAR ALUNO===\n\n1 - Buscar por codigo\n2 - Buscar por nome\n");
+    printf("Opcao: ");
+    scanf("%d", &busca);
+
+    if(busca==1){
+        printf("\nDigite o codigo do aluno: ");
+        scanf("%d", &cod);
+
+        for(i=1;i<c;i++){
+            if(aluno[i].codigo==cod){
+                printf("\n===ALUNO ENCONTRADO===\n\n");
+                printf("Codigo: %d\n", aluno[i].codigo);
+                printf("Nome: %s\n", aluno[i].nome);
+
+                if(aluno[i].disciplina == 1){
+                    printf("Disciplina: Portugues\n");
+                }else if(aluno[i].disciplina == 2){
+                    printf("Disciplina: Matematica\n");
+                }else if(aluno[i].disciplina == 3){
+                    printf("Disciplina: Artes\n");
+                }else if(aluno[i].disciplina == 4){
+                    printf("Disciplina: Ciencias\n");
+                }
+                
+                printf("Nota: %.2f\n\n", aluno[i].nota);
+                achado=1;
+                break;
+            }
+        }
+    }else if(busca==2){
+        printf("\nDigite o nome do aluno: ");
+        scanf(" %59[^\n]", nome);
+
+        for(i=1;i<c;i++){
+            if(strcmp(aluno[i].nome, nome)==0){
+                printf("\n===ALUNO ENCONTRADO===\n\n");
+                printf("Codigo: %d\n", aluno[i].codigo);
+                printf("Nome: %s\n", aluno[i].nome);
+
+                if(aluno[i].disciplina == 1){
+                    printf("Disciplina: Portugues\n");
+                }else if(aluno[i].disciplina == 2){
+                    printf("Disciplina: Matematica\n");
+                }else if(aluno[i].disciplina == 3){
+                    printf("Disciplina: Artes\n");
+                }else if(aluno[i].disciplina == 4){
+                    printf("Disciplina: Ciencias\n");
+                }
+
+                printf("Nota: %.2f\n\n", aluno[i].nota);
+                achado=1;
+            }
+        }
+    }else{
+        printf("\nOpção inválida!\n");
+        return;
+    }
+    if(achado == 0){
+        printf("\nAluno não encontrado!\n");
+    }
 }
 
 int main() {
@@ -101,12 +166,14 @@ int main() {
         
         switch(opc){
         	case 1:
-        		
+        		system("cls");
+        		printf("===Cadastrar Alunos===\n");
         		cadastrarAluno(aluno, &c);
-        		
         		break;
-        	case 2:
         		
+        	case 2:
+        		system("cls");
+        		printf("===Lista De Alunos===\n");
         		if(c == 1){
         			printf("\nNão há registros\n\n");
 				}else {
@@ -125,11 +192,13 @@ int main() {
 						printf("%.2f\n", aluno[i].nota);
 					}
 				}
-				
         		break;
-        	case 3:
         		
+        	case 3:
+        		system("cls");
+        		buscarAluno(aluno, c);
         		break;
+        		
         	case 4:
         		
         		break;
