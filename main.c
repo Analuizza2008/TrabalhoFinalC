@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <string.h>
-#include<locale.h>
-#include<stdlib.h>
+#include <locale.h>
+#include <stdlib.h>
 
 struct cadastro{
 	int codigo;
@@ -63,7 +63,34 @@ void cadastrarAluno(struct cadastro aluno[], int *c){
 	}
 }
 
-void lerAquivo(struct cadastro aluno[], int *c){
+void listarAluno(struct cadastro aluno[], int c){
+	int i;
+
+	if(c == 1){
+		printf("\nNao ha registros\n\n");
+	}else {
+		for(i = 1; i < c; i++){
+			printf("\n%d\n", aluno[i].codigo);
+			printf("%s\n", aluno[i].nome);
+			
+			if(aluno[i].disciplina == 1){
+				printf("Portugues\n");
+			}else if(aluno[i].disciplina == 2){
+				printf("Matematica\n");
+			}else if(aluno[i].disciplina == 3){
+				printf("Artes\n");
+			}else {
+				printf("Ciencias\n");
+			}
+			
+			printf("%.2f\n", aluno[i].nota);
+		}
+	}
+}
+
+
+
+int lerAquivo(struct cadastro aluno[], int *c){
 	
 	arquivo = fopen("registros.txt", "r");
 	
@@ -302,24 +329,7 @@ int main() {
         	case 2:
         		system("cls");
         		printf("===Lista De Alunos===\n");
-        		if(c == 1){
-        			printf("\nNão há registros\n\n");
-				}else {
-					for(i = 1; i < c; i++){
-						printf("\n%d\n", aluno[i].codigo);
-						printf("%s\n", aluno[i].nome);
-						if(aluno[i].disciplina == 1){
-							printf("Português\n");
-						}else if(aluno[i].disciplina == 2){
-							printf("Matemática\n");
-						}else if(aluno[i].disciplina == 3){
-							printf("Artes\n");
-						}else {
-							printf("Ciências\n");
-						}
-						printf("%.2f\n", aluno[i].nota);
-					}
-				}
+        		listarAluno(aluno, c);
         		break;
         		
         	case 3:
@@ -338,11 +348,12 @@ int main() {
         		
         		break;
         	case 7:
+        		system("cls");
+        		printf("Obrigado por ultilizar!");
         		return 0;
         		break;
         	default:
-        		printf("\nOpção inválida!\n\n");
+        		printf("\nOpcao invalida!\n\n");
 		}
-        
     } while(opc!=7);
 }
