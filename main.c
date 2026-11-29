@@ -42,7 +42,7 @@ void cadastrarAluno(struct cadastro aluno[], int *c){
         printf("\n%i%c Aluno:\n\n", i+1, 186);
         
         printf("Digite o nome do aluno: ");
-        fscanf(stdin, "%s", aluno[*c].nome);
+        fscanf(stdin, " %59[^\n]", aluno[*c].nome);
         fflush(stdin);
         
         printf("Disciplinas: \n	1 - Português \n	2 - Matemática \n	3 - Artes \n	4 - Ciências \nDigite a disciplina: ");
@@ -302,6 +302,92 @@ void excluirAluno(struct cadastro aluno[], int *c){
 	}
 }
 
+void escreverRelatorio(FILE *saida, float maioresNotas[], float menoresNotas[], float media[], int quantidadeAlunos[], int c){
+	fprintf(saida, "\nRELATÓRIO DAS NOTAS: \n");
+	fprintf(saida, "TOTAL DE REGISTROS: %d\n", c - 1);
+
+	for(int i=0;i<4;i++) {
+		fprintf(saida, "\n%s: \n", nomeDisciplina(i+1));
+		if(quantidadeAlunos[i] == 0) {
+			fprintf(saida, "Sem registros!\n");
+		} else {
+			fprintf(saida, "MAIOR NOTA: %.2f", maioresNotas[i]);
+			fprintf(saida, "\nMENOR NOTA: %.2f", menoresNotas[i]);
+			fprintf(saida, "\nMEDIA DA DISCIPLINA: %.2f\n", media[i]);
+		}
+	}
+}
+
+void gerarRelatorio(struct cadastro aluno[], int c) {
+	float maioresNotas[4] = {0,0,0,0}, menoresNotas[4] = {0,0,0,0}, medias[4] = {0,0,0,0};
+	int quantidadeAlunos[4] = {0,0,0,0};
+
+	if(c == 1) {
+		printf("\nNão há registros para exibir no relatório!\n\n");
+		return;
+	}
+
+	arquivo = fopen("relatorio.txt", "w");
+	if(arquivo == NULL) {
+		printf("\nErro ao criar o arquivo!\n\n");
+		return;
+	}
+
+	for(int i=1;i<c;i++){
+		switch (aluno[i].disciplina) {
+			case 1:
+				medias[0] += aluno[i].nota;
+				if(aluno[i].nota > maioresNotas[0] || quantidadeAlunos[0] == 0){
+					maioresNotas[0] = aluno[i].nota;
+				}
+				if(aluno[i].nota < menoresNotas[0] || quantidadeAlunos[0] == 0) {
+					menoresNotas[0] = aluno[i].nota;
+				}
+				quantidadeAlunos[0]++;
+				break;
+			case 2:
+				medias[1] += aluno[i].nota;
+				if(aluno[i].nota > maioresNotas[1] || quantidadeAlunos[1] == 0){
+					maioresNotas[1] = aluno[i].nota;
+				}
+				if(aluno[i].nota < menoresNotas[1] || quantidadeAlunos[1] == 0) {
+					menoresNotas[1] = aluno[i].nota;
+				}
+				quantidadeAlunos[1]++;
+				break;
+			case 3:
+				medias[2] += aluno[i].nota;
+				if(aluno[i].nota > maioresNotas[2] || quantidadeAlunos[2] == 0){
+					maioresNotas[2] = aluno[i].nota;
+				}
+				if(aluno[i].nota < menoresNotas[2] || quantidadeAlunos[2] == 0) {
+					menoresNotas[2] = aluno[i].nota;
+				}
+				quantidadeAlunos[2]++;
+				break;
+			case 4:
+				medias[3] += aluno[i].nota;
+				if(aluno[i].nota > maioresNotas[3] || quantidadeAlunos[3] == 0){
+					maioresNotas[3] = aluno[i].nota;
+				}
+				if(aluno[i].nota < menoresNotas[3] || quantidadeAlunos[3] == 0) {
+					menoresNotas[3] = aluno[i].nota;
+				}
+				quantidadeAlunos[3]++;
+				break;
+		}
+	}
+	for(int i=0;i<4;i++) {
+		if(quantidadeAlunos[i] > 0){
+			medias[i] = medias[i] / quantidadeAlunos[i];
+		}
+	}
+
+	escreverRelatorio(arquivo, maioresNotas, menoresNotas, medias, quantidadeAlunos, c);
+	fclose(arquivo);
+	escreverRelatorio(stdout, maioresNotas, menoresNotas, medias, quantidadeAlunos, c);
+}
+
 int main() {
 	setlocale(LC_ALL, "Portuguese");
     int opc, i;
@@ -345,7 +431,8 @@ int main() {
         		excluirAluno(aluno, &c);
         		break;
         	case 6:
-        		
+        		system("cls");
+    			gerarRelatorio(aluno, c);
         		break;
         	case 7:
         		system("cls");
