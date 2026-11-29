@@ -436,7 +436,7 @@ int main() {
         		break;
         	case 7:
         		system("cls");
-        		printf("Obrigado por ultilizar!");
+        		printf("Obrigado por utilizar!");
         		return 0;
         		break;
         	default:
