@@ -3,12 +3,21 @@
 #include <locale.h>
 #include <stdlib.h>
 
+void limparTela() {
+#if defined(_WIN32) || defined(_WIN64)
+	system("cls");
+#elif defined(__linux__) || defined(__APPLE__)
+	system("clear");
+#endif
+}
+
 struct cadastro{
 	int codigo;
 	char nome[60];
 	int disciplina;
 	float nota;
 };
+
 
 FILE *arquivo;
 
@@ -57,7 +66,7 @@ void cadastrarAluno(struct cadastro aluno[], int *c){
         scanf("%f", &aluno[*c].nota);
         fflush(stdin);
         
-        system("cls");
+        limparTela();
         
         salvarArquivo(aluno, *c);
 	}
@@ -407,19 +416,19 @@ int main() {
         
         switch(opc){
         	case 1:
-        		system("cls");
+        		limparTela();
         		printf("===Cadastrar Alunos===\n");
         		cadastrarAluno(aluno, &c);
         		break;
         		
         	case 2:
-        		system("cls");
+        		limparTela();
         		printf("===Lista De Alunos===\n");
         		listarAluno(aluno, c);
         		break;
         		
         	case 3:
-        		system("cls");
+        		limparTela();
         		buscarAluno(aluno, c);
         		break;
         		
@@ -431,11 +440,11 @@ int main() {
         		excluirAluno(aluno, &c);
         		break;
         	case 6:
-        		system("cls");
+        		limparTela();
     			gerarRelatorio(aluno, c);
         		break;
         	case 7:
-        		system("cls");
+        		limparTela();
         		printf("Obrigado por utilizar!");
         		return 0;
         		break;
